@@ -1,0 +1,19 @@
+/* Verstecktes Admin-Menü: dreimal schnell unten links tippen, dann Code eingeben.
+   Der Code steht offen in dieser Datei. Er ist ein Versteck, kein echter Schutz. */
+const ADMIN_CODE = '654321';
+let eckTipps = [], adminEingabe = '';
+document.addEventListener('pointerdown', e => {
+  if (!lauf.hidden || blatt.open) return; const r = $('#app').getBoundingClientRect();
+  if (e.clientX - r.left > 90 || r.bottom - e.clientY > 90) { eckTipps = []; return; }
+  const t = performance.now(); eckTipps = [...eckTipps.filter(x => t - x < 1500), t];
+  if (eckTipps.length >= 3) { eckTipps = []; adminEingabe = ''; setTimeout(codeAuf, 350); } // erst nach dem Klick öffnen
+}, true);
+const punkteReihe = () => [...ADMIN_CODE].map((_, i) => `<i class="${i < adminEingabe.length ? 'voll' : ''}"></i>`).join('');
+function codeAuf(){ blattAuf(`<h2>Admin-Code</h2><div class="codepunkte" role="status" aria-label="Eingegebene Stellen">${punkteReihe()}</div><div class="tasten">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-a="ziffer:${n}">${n}</button>`).join('')}<span></span><button data-a="ziffer:0">0</button><button data-a="ziffer:x" aria-label="Letzte Ziffer löschen">${ICON.zurueck}</button></div>`); }
+function ziffer(z){ adminEingabe = z === 'x' ? adminEingabe.slice(0, -1) : (adminEingabe + z).slice(0, ADMIN_CODE.length); const p = blatt.querySelector('.codepunkte'); p.innerHTML = punkteReihe(); ton('schnipp'); if (adminEingabe.length < ADMIN_CODE.length) return; const ok = adminEingabe === ADMIN_CODE; adminEingabe = ''; if (ok) return adminAuf(); ton('schlecht'); p.innerHTML = punkteReihe(); p.classList.remove('wackel'); void p.offsetWidth; p.classList.add('wackel'); p.after(blatt.querySelector('.codefehler') || el$('<p class="codefehler" role="alert">Falscher Code. Zottel hat nichts gesehen.</p>')); }
+function adminAuf(){ blattAuf(`<div class="mz">${zottel('jubel', rangNr())}</div><h2>Admin-Menü</h2>${S.admin ? '<p class="gross">Alles ist freigeschaltet. Beim Zurücknehmen bleibt, was du selbst gelernt und verdient hast.</p><button class="knopf rot" data-a="adminaus">Freischaltung zurücknehmen</button>' : `<p class="gross">Öffnet alle Lektionen, ${TRICKS.length} Tricks, den ganzen Kleiderschrank, alle Abzeichen und den Rang Legende. Lektionen gelten dadurch nicht als gelernt.</p><button class="knopf" data-a="adminan">Alles freischalten</button>`}<button class="knopf leise" data-a="blattzu">Schließen</button>`); }
+/* S.admin merkt sich genau, was geschenkt wurde, damit es sich sauber zurücknehmen lässt */
+function adminAn(){ if (S.admin) return; const g = { tricks:TRICKS.filter(t => !S.tricks[t.id]).map(t => t.id), kauf:LADEN.filter(x => !S.kauf[x[0]]).map(x => x[0]), abz:ABZEICHEN.filter(a => !S.abzeichen[a[0]]).map(a => a[0]), xp:Math.max(0, xpFuer(RAENGE.at(-1)[1]) - S.xp), srs:[] };
+  g.geld = LADEN.filter(x => g.kauf.includes(x[0])).reduce((a, x) => a + x[3], 0); g.tricks.forEach((id, i) => { S.tricks[id] = tag(); const u = 'tr-' + id; if (!S.srs[u]) { S.srs[u] = { f:0, d:tag(1 + i % 10), z:Date.now() }; g.srs.push(u); } }); g.kauf.forEach(id => S.kauf[id] = 1); g.abz.forEach(id => S.abzeichen[id] = tag()); S.xp += g.xp; S.geld += g.geld; S.admin = g; sichern(); ton('sieg'); blatt.close(); zuTab('lernen'); meldung('Alles freigeschaltet. Zottel verneigt sich!'); }
+function adminAus(){ const g = S.admin; if (!g) return; g.tricks.forEach(id => delete S.tricks[id]); g.srs.forEach(u => delete S.srs[u]); g.kauf.forEach(id => { delete S.kauf[id]; for (const p in S.look) if (S.look[p] === id) delete S.look[p]; }); g.abz.forEach(id => delete S.abzeichen[id]); S.xp = Math.max(0, S.xp - g.xp); S.geld = Math.max(0, S.geld - g.geld); S.admin = null; S.gen++; abzeichenPruefen(); sichern(); blatt.close(); zuTab('lernen'); meldung('Freischaltung zurückgenommen.'); }
+Object.assign(AKTION, { ziffer, adminan:adminAn, adminaus:adminAus });

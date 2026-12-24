@@ -6,7 +6,7 @@ const tag = (plus = 0, von = new Date()) => { const d = new Date(von.getFullYear
 const datumText = t => { const [j, m, d] = t.split('-'); return `${+d}.${+m}.${j}`; };
 
 const SCHLUESSEL = 'kammpus.v1';
-const LEER = () => ({ v:1, gen:0, stand:0, xp:0, ziel:40, ton:true, start:false, fertig:{}, uebersprungen:{}, koennen:{}, tage:{}, srs:{}, praxis:{}, tagebuch:{}, abzeichen:{}, zahl:{ wdh:0, karten:0, kunden:0, blitz:0, perfekt:0 }, geld:0, kauf:{}, look:{}, tricks:{}, tricktag:'', sim:{}, auftrag:{ d:'', w:{}, ok:{} }, lauf:null, entwurf:null });
+const LEER = () => ({ v:1, gen:0, stand:0, xp:0, ziel:40, ton:true, start:false, fertig:{}, uebersprungen:{}, koennen:{}, tage:{}, srs:{}, praxis:{}, tagebuch:{}, abzeichen:{}, zahl:{ wdh:0, karten:0, kunden:0, blitz:0, perfekt:0 }, admin:null, geld:0, kauf:{}, look:{}, tricks:{}, tricktag:'', sim:{}, auftrag:{ d:'', w:{}, ok:{} }, lauf:null, entwurf:null });
 let speicherOk = true;
 let S = LEER();
 try { const alt = JSON.parse(localStorage.getItem(SCHLUESSEL)); if (alt && alt.v) S = { ...LEER(), ...alt, zahl:{ ...LEER().zahl, ...alt.zahl } }; } catch { speicherOk = false; }
@@ -21,7 +21,7 @@ function inhalteLaden(){
 }
 const istFertig = id => !!S.fertig[id];
 const kapFertig = k => S.uebersprungen[k.id] || k.lektionen.every(l => istFertig(l.id)) && istFertig(k.boss.id);
-function istOffen(id){ const i = FOLGE.indexOf(id); return i === 0 || istFertig(id) || !!S.uebersprungen[LEKTION[id].kap] || istFertig(FOLGE[i - 1]) || !!S.uebersprungen[LEKTION[FOLGE[i - 1]].kap]; }
+function istOffen(id){ const i = FOLGE.indexOf(id); return !!S.admin || i === 0 || istFertig(id) || !!S.uebersprungen[LEKTION[id].kap] || istFertig(FOLGE[i - 1]) || !!S.uebersprungen[LEKTION[FOLGE[i - 1]].kap]; }
 const naechste = () => FOLGE.find(id => !istFertig(id) && !S.uebersprungen[LEKTION[id].kap]) || FOLGE.find(id => !istFertig(id)) || null;
 
 /* ---- XP, Level, Rang, Streak ---- */
@@ -86,7 +86,7 @@ const groesser = (a, b) => { const r = { ...a }; for (const i in b) r[i] = Math.
 function verschmelzen(a, b){ // a = lokal, b = Wolke
   if ((b.gen || 0) !== (a.gen || 0)) return (b.gen || 0) > (a.gen || 0) ? { ...LEER(), ...b, lauf:null, entwurf:null } : a;
   const neu = (b.stand || 0) > (a.stand || 0) ? b : a;
-  return { ...a, xp:Math.max(a.xp, b.xp || 0), ziel:neu.ziel, ton:neu.ton, start:a.start || b.start, fertig:juenger(a.fertig, b.fertig, 'z'), uebersprungen:{ ...b.uebersprungen, ...a.uebersprungen }, koennen:{ ...a.koennen, ...neu.koennen }, tage:groesser(a.tage, b.tage), srs:juenger(a.srs, b.srs, 'z'), praxis:{ ...b.praxis, ...a.praxis }, tagebuch:juenger(a.tagebuch, b.tagebuch, 'z'), abzeichen:{ ...b.abzeichen, ...a.abzeichen }, zahl:groesser(a.zahl, b.zahl), geld:Math.max(a.geld, b.geld || 0), kauf:{ ...b.kauf, ...a.kauf }, look:neu.look || a.look, tricks:{ ...b.tricks, ...a.tricks }, tricktag:[a.tricktag, b.tricktag || ''].sort()[1], sim:juenger(a.sim, b.sim, 'p'), auftrag:(b.auftrag?.d || '') > a.auftrag.d ? b.auftrag : a.auftrag };
+  return { ...a, xp:Math.max(a.xp, b.xp || 0), ziel:neu.ziel, ton:neu.ton, start:a.start || b.start, fertig:juenger(a.fertig, b.fertig, 'z'), uebersprungen:{ ...b.uebersprungen, ...a.uebersprungen }, koennen:{ ...a.koennen, ...neu.koennen }, tage:groesser(a.tage, b.tage), srs:juenger(a.srs, b.srs, 'z'), praxis:{ ...b.praxis, ...a.praxis }, tagebuch:juenger(a.tagebuch, b.tagebuch, 'z'), abzeichen:{ ...b.abzeichen, ...a.abzeichen }, zahl:groesser(a.zahl, b.zahl), admin:a.admin || b.admin || null, geld:Math.max(a.geld, b.geld || 0), kauf:{ ...b.kauf, ...a.kauf }, look:neu.look || a.look, tricks:{ ...b.tricks, ...a.tricks }, tricktag:[a.tricktag, b.tricktag || ''].sort()[1], sim:juenger(a.sim, b.sim, 'p'), auftrag:(b.auftrag?.d || '') > a.auftrag.d ? b.auftrag : a.auftrag };
 }
 async function syncStart(){
   if (!window.claude?.use) return;

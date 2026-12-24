@@ -19,6 +19,7 @@ Deutsche Lern-App rund um Haare und Haareschneiden. Reines HTML, CSS und JavaScr
 | `js/extras.js` | Trickkiste und Tagesaufträge |
 | `inhalt/tricks.js` | alle Tricks |
 | `js/app.js` | Oberfläche |
+| `js/admin.js` | verstecktes Admin-Menü (dreimal unten links tippen) |
 
 ## Neues Kapitel
 

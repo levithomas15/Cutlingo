@@ -1,9 +1,9 @@
 /* Aufruf: node tests/pruefen.js [ordner-für-screenshots]
    1. prüft alle Inhalte, 2. spielt im echten Browser jede Übung richtig und falsch durch und bedient alle Bereiche. */
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright');
-/* Ohne TEIL starten neun unabhängige Prozesse gleichzeitig: fünf Übungsblöcke der Gesamtablauf und die Kontospeicherung, Simulator, Tricks und Spiele. */
+/* Ohne TEIL starten zehn unabhängige Prozesse gleichzeitig: fünf Übungsblöcke der Gesamtablauf und die Kontospeicherung, Simulator, Tricks, Spiele und Admin-Menü. */
 const TEIL = process.env.TEIL;
-if (!TEIL) { const { spawn } = require('child_process'); Promise.all(['0', '1', '2', '3', '4', 'ablauf', 'sync', 'neu', 'spass'].map(t => new Promise(j => spawn(process.execPath, [__filename, ...process.argv.slice(2)], { env:{ ...process.env, TEIL:t }, stdio:'inherit' }).on('close', j)))).then(c => process.exit(c.some(Boolean) ? 1 : 0)); return; }
+if (!TEIL) { const { spawn } = require('child_process'); Promise.all(['0', '1', '2', '3', '4', 'ablauf', 'sync', 'neu', 'spass', 'admin'].map(t => new Promise(j => spawn(process.execPath, [__filename, ...process.argv.slice(2)], { env:{ ...process.env, TEIL:t }, stdio:'inherit' }).on('close', j)))).then(c => process.exit(c.some(Boolean) ? 1 : 0)); return; }
 const wurzel = path.join(__dirname, '..'), aus = process.argv[2]; let fehler = 0, ok = 0;
 const soll = (b, t) => { if (b) ok++; else { fehler++; console.log('FEHLER:', t); } };
 const typ = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css' };
@@ -51,6 +51,12 @@ const server = http.createServer((q, r) => { const p = path.join(wurzel, q.url =
     const g1 = await geraet(); await g1.evaluate(async () => { S.fertig.k1l1 = { p:90, z:5 }; xpGeben(33); sichern(1); await syncJetzt(); });
     const g2 = await geraet(); soll(await g2.evaluate(() => S.xp === 33 && istFertig('k1l1')), 'Zweites Gerät bekommt Fortschritt'); await g2.evaluate(async () => { AKTION.nullen(); await syncJetzt(); });
     const g3 = await geraet(); soll(await g3.evaluate(() => S.xp === 0 && S.gen === 1), 'Zurücksetzen gilt überall'); await g1.reload(); await g1.waitForFunction(() => syncStatus === 'konto'); soll(await g1.evaluate(() => S.xp === 0), 'Altes Gerät belebt Gelöschtes nicht wieder');
+  } else if (TEIL === 'admin') {
+    const ecke = async n => { for (let i = 0; i < n; i++) await p.mouse.click(30, 820); await p.waitForTimeout(450); }, offen = () => p.evaluate(() => blatt.open), code = async c => { for (const z of c) await klick(`[data-a="ziffer:${z}"]`); };
+    await p.evaluate(() => { S.ton = false; xpGeben(50); S.geld = 45; S.kauf.fliege = 1; S.look.hals = 'fliege'; sichern(); }); await ecke(2); soll(!await offen(), 'Zweimal reicht nicht'); await p.waitForTimeout(1300); for (let i = 0; i < 3; i++) { await p.mouse.click(360, 820); } await p.waitForTimeout(450); soll(!await offen(), 'Andere Ecke öffnet nichts'); await klick('[data-a="tab:lernen"]'); await p.waitForTimeout(1600);
+    await ecke(3); soll(await offen(), 'Dreimal öffnet'); await bildschirm('code'); await breit('code'); await code('123456'); soll(await p.locator('.codefehler').count() === 1 && await p.locator('[data-a=adminan]').count() === 0, 'Falscher Code'); await code('65x'); await code('54321'); await bildschirm('menue'); await klick('[data-a=adminan]');
+    soll(await p.evaluate(() => FOLGE.every(istOffen) && Object.keys(S.tricks).length === TRICKS.length && LADEN.every(x => S.kauf[x[0]]) && ABZEICHEN.every(a => S.abzeichen[a[0]]) && rangNr() === 5 && kontostand() === 15 && !Object.keys(S.fertig).length), 'Alles frei'); await bildschirm('frei'); await klick('[data-a="lektion:k4b"]'); soll(await p.evaluate(() => S.lauf?.ref === 'k4b'), 'Letzter Boss startet'); await p.evaluate(() => { S.lauf = null; laufZu(); xpGeben(7); sichern(); }); await p.reload(); soll(await p.evaluate(() => istOffen('k4b')), 'Bleibt nach Neuladen');
+    await p.evaluate(() => { S.look.kopf = 'krone'; }); await ecke(3); await code('654321'); await klick('[data-a=adminaus]'); soll(await p.evaluate(() => !istOffen('k4b') && S.xp === 57 && kontostand() === 15 && S.kauf.fliege && !S.kauf.krone && !S.look.kopf && S.look.hals === 'fliege' && !Object.keys(S.tricks).length && rangNr() === 0), 'Zurücknehmen lässt Verdientes stehen');
   } else if (TEIL === 'spass') {
     await p.emulateMedia({ reducedMotion:'no-preference' }); await bildschirm('start'); const w1 = await p.locator('.blase').innerText(); await klick('.held'); soll(await p.locator('.blase').innerText() !== w1, 'Kitzeln');
     /* Schnipp: genau auf der Linie, daneben, Locke mit Sprung */
