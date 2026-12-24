@@ -38,13 +38,13 @@ function pfad(k, i){
 }
 function lernen(){
   const s = streak(), h = heute(), nx = naechste(), l = nx && LEKTION[nx], anteil = Math.min(100, h / S.ziel * 100);
-  return `<section class="held">${salon(h >= S.ziel ? 'jubel' : 'froh', rangNr())}
+  return `<section class="held" data-a="kitzeln">${salon(h >= S.ziel ? 'jubel' : 'froh', rangNr())}
     <p class="blase">${spruch()}</p></section>
-  <section class="start"><div class="werte"><button data-a="tab:profil"><i class="feuer ${h ? 'an' : ''}">${ICON.flamme}</i><b>${s}</b><small>${s === 1 ? 'Tag' : 'Tage'} Streak</small></button><button data-a="tab:profil"><b>Level ${level()}</b><small>${RAENGE[rangNr()][0]}, ${S.xp} XP</small></button></div>
+  <section class="start"><div class="werte"><button data-a="tab:profil"><i class="feuer ${h ? 'an' : ''}">${ICON.flamme}</i><b>${s}</b><small>${s === 1 ? 'Tag' : 'Tage'}</small></button><button data-a="tab:profil"><b>Level ${level()}</b><small>${RAENGE[rangNr()][0]}</small></button><button data-a="laden" aria-label="${kontostand()} Trinkgeld, zum Laden">${muenze}<b>${kontostand()}</b></button></div>
     <div class="ziel"><span>Tagesziel</span><b>${h} von ${S.ziel} XP</b><div class="stange"><i style="width:${anteil}%"></i></div></div>
     ${S.lauf ? `<button class="knopf" data-a="fortsetzen">Angefangene Runde fortsetzen</button>` : l ? `<button class="knopf" data-a="lektion:${nx}">${Object.keys(S.fertig).length ? 'Weiter' : 'Los geht’s'}: ${l.titel}</button>` : `<button class="knopf" data-a="wdh">Alles geschafft! Jetzt wiederholen</button>`}
     ${!Object.keys(S.fertig).length && !Object.keys(S.uebersprungen).length ? '<button class="knopf leise" data-a="test">Ich kann schon etwas: Einstufungstest</button>' : ''}</section>
-  ${auftragBox()}
+  ${spieleBox()}${auftragBox()}
   ${KAPITEL.map((k, i) => { const n = [...k.lektionen, k.boss].filter(x => istFertig(x.id)).length; return `<section class="kapitel" id="${k.id}"><header><div><small>Kapitel ${i + 1}</small><h2>${k.titel}</h2><p>${S.uebersprungen[k.id] && n < 4 ? 'Per Test übersprungen, alles bleibt offen' : `${n} von 4 geschafft`}</p></div><figure>${bild(k.bild)}</figure></header>${pfad(k, i)}</section>`; }).join('')}
   <section class="bald"><h2>So geht es weiter</h2><p>Diese Kapitel sind geplant und noch nicht fertig. Du kannst aber schon reinschauen.</p>${VORSCHAU.map((v, i) => `<button data-a="vorschau:${i}"><b>${i + 1 + KAPITEL.length}</b><span><strong>${v[0]}</strong><small>${v[1]}</small></span>${ICON.weiter}</button>`).join('')}</section>`;
 }
@@ -56,7 +56,7 @@ function ueben(){
   return `<header class="kopf"><h1>Üben</h1><p>Fehler kosten hier nichts. Sie kommen nur so lange wieder, bis sie sitzen.</p></header>
   <section class="uebgross"><div>${zottel(f ? 'froh' : 'jubel', rangNr())}</div><div><h2>${f ? `${f} ${f === 1 ? 'Aufgabe ist' : 'Aufgaben sind'} fällig` : gelernt ? 'Nichts fällig!' : 'Noch nichts zu wiederholen'}</h2><p>${f ? 'Genau jetzt wiederholen bringt am meisten.' : gelernt ? 'Du kannst trotzdem frei üben.' : 'Mach erst eine Lektion, dann sammle ich hier deine Aufgaben.'}</p><button class="knopf" data-a="${gelernt ? 'wdh' : 'lektion:' + naechste()}">${f ? 'Wiederholen' : gelernt ? 'Frei üben' : 'Zur ersten Lektion'}</button></div></section>
   <section class="simwerbung"><button data-a="simwahl"><figure>${bild('schnitt:mid')}</figure><span><b>Fade-Simulator</b><small>Schneide mit dem Finger. ${Object.values(S.sim).reduce((a, x) => a + x.s, 0)} von ${SIM_AUFTRAEGE.length * 3} Sternen</small></span></button></section>
-  <section class="kacheln">${kachel('tricks', 'stern', 'Trickkiste', `${Object.keys(S.tricks).length} von ${TRICKS.length} Profi-Tricks`)}${kachel('karten', 'karten', 'Karteikarten', 'Begriffe aktiv abrufen', '', fk || '')}${kachel('blitz', 'blitz', 'Haartyp-Blitz', S.zahl.blitz ? `Rekord: ${S.zahl.blitz} in 45 Sekunden` : 'So viele wie möglich in 45 Sekunden', 'rot')}${kachel('kunden', 'kunden', 'Kunden&shy;simulation', 'Zuhören, erkennen, empfehlen')}${kachel('auge', 'stift', 'Auge und Hand', 'Zeichnen, tippen, Aufsatz wählen')}${kachel('test', 'test', 'Einstufungstest', 'Kapitel überspringen, die du kannst')}</section>
+  <section class="kacheln">${kachel('schnipp', 'ueben', 'Schnipp!', S.zahl.schnipp ? `Rekord: ${S.zahl.schnipp}` : 'Triff die Linie', 'rot')}${kachel('rush', 'kunden', 'Salon-Rush', S.zahl.rush ? `Rekord: ${S.zahl.rush}` : 'Alle bedienen, schnell!', 'rot')}${kachel('tricks', 'stern', 'Trickkiste', `${Object.keys(S.tricks).length} von ${TRICKS.length} Profi-Tricks`)}${kachel('karten', 'karten', 'Karteikarten', 'Begriffe aktiv abrufen', '', fk || '')}${kachel('blitz', 'blitz', 'Haartyp-Blitz', S.zahl.blitz ? `Rekord: ${S.zahl.blitz} in 45 Sekunden` : 'So viele wie möglich in 45 Sekunden')}${kachel('kunden', 'kunden', 'Kunden&shy;simulation', 'Zuhören, erkennen, empfehlen')}${kachel('auge', 'stift', 'Auge und Hand', 'Zeichnen, tippen, Aufsatz wählen')}${kachel('test', 'test', 'Einstufungstest', 'Kapitel überspringen, die du kannst')}</section>
   <section class="stark"><h2>Deine Stärken</h2>${KAPITEL.map((k, i) => { const w = S.koennen[k.id]; return `<div class="balken"><span>${k.titel}</span><b>${w === undefined ? 'noch offen' : Math.round(w * 100) + ' %'}</b><div class="stange blau"><i style="width:${w === undefined ? 0 : w * 100}%"></i></div></div>`; }).join('')}<p class="fein">Der Wert schätzt, wie sicher du gerade bist. Er steuert, wie schwer deine Lektionen sind.</p></section>`;
 }
 
@@ -128,7 +128,7 @@ function neueAbzeichen(){ const n = abzeichenPruefen(); if (n.length) { sichern(
 function starten(typ, ref, q, phase = 'ueb'){ blatt.open && blatt.close(); S.lauf = { typ, ref, q, i:0, erst:q.length, gut:0, xp:0, falsch:[], phase, karte:0, z:Date.now() }; sichern(1); laufZeichnen(); }
 function lektionStart(id){ const l = LEKTION[id]; starten(l.boss ? 'boss' : 'lektion', id, auswahl(l), 'intro'); }
 function laufAuf(kopfzeile, inhalt, fuss){ lauf.hidden = false; $('#app').inert = true; lauf.innerHTML = `<div class="lkopf">${kopfzeile}</div><div class="linhalt">${inhalt}</div><div class="lfuss">${fuss}</div>`; }
-function laufZu(){ lauf.hidden = true; lauf.innerHTML = ''; $('#app').inert = false; clearInterval(blitzUhr); brummen(false); zeichnen(); }
+function laufZu(){ lauf.hidden = true; lauf.innerHTML = ''; $('#app').inert = false; clearInterval(blitzUhr); spielStopp(); brummen(false); zeichnen(); }
 const leiste = (a, titel = '') => `<button class="rund" data-a="abbruch" aria-label="Runde verlassen">${ICON.kreuz}</button><div class="stange" role="progressbar" aria-label="Fortschritt" aria-valuenow="${Math.round(a)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${a}%"></i></div>${titel}`;
 function laufZeichnen(){
   const L = S.lauf; if (!L) return laufZu(); const l = LEKTION[L.ref];
@@ -149,7 +149,7 @@ function uebungZeigen(L){
   laufAuf(leiste(L.i / L.q.length * 100), `<div class="uebung">${nach ? '<p class="nochmal">Zweite Chance</p>' : L.typ === 'boss' ? `<p class="nochmal">Schritt ${L.i + 1} von ${L.erst}</p>` : ''}${u.t === 'kunde' ? `<h1>Berate ${u.name}</h1>` : u.t === 'tf' ? `<h1>Stimmt das?</h1><p class="aussage">${u.f}</p>` : `<h1>${u.f}</h1>`}<div class="feld"></div></div>`, `<button class="knopf leise halb" data-a="weissnicht">Weiß ich nicht</button><button class="knopf" id="pruef" data-a="pruefen" disabled>Prüfen</button>`);
   pruefer = ARTEN[u.t](u, lauf.querySelector('.feld'), an => { const b = $('#pruef'); if (b) b.disabled = !an; });
 }
-const LOB = ['Sauberer Schnitt!', 'Sitzt!', 'Schnipp, richtig!', 'Haargenau!', 'Da steht kein Haar ab!'], TROST = ['Noch nicht ganz.', 'Haarscharf daneben.', 'Verschnitten? Macht nichts.', 'Das wächst sich raus.'];
+const LOB = ['Sauberer Schnitt!', 'Sitzt!', 'Schnipp, richtig!', 'Haargenau!', 'Da steht kein Haar ab!', 'Mein Fell jubelt!', 'Lockerer als jede Locke!', 'Frisch wie ein Fade!', 'Kammtastisch!', 'Du bist ja gemeingefährlich gut!'], TROST = ['Noch nicht ganz.', 'Haarscharf daneben.', 'Verschnitten? Macht nichts.', 'Das wächst sich raus.', 'Ups, Pony ab!', 'So sah ich auch mal aus.', 'Mütze auf, weiter geht’s!'];
 function pruefen(aufgeben){
   const L = S.lauf, u = UEBUNG[L.q[L.i]], nach = L.i >= L.erst, r = pruefer(); if (aufgeben) { r.ok = false; if (!r.text && u.t !== 'linie' && u.t !== 'punkt') r.text = ''; }
   merken(u.uid, r.ok, !nach); if (!nach) koennenNeu(u.kap, r.ok);
@@ -158,16 +158,17 @@ function pruefen(aufgeben){
   L.i++; sichern(1); ton(r.ok ? 'gut' : 'schlecht'); if (!r.ok) navigator.vibrate?.(60);
   lauf.querySelector('.stange i').style.width = L.i / L.q.length * 100 + '%';
   const f = lauf.querySelector('.lfuss'); f.className = 'lfuss urteil ' + (r.ok ? 'gut' : 'schlecht');
-  f.innerHTML = `<div role="status"><h2>${ICON[r.ok ? 'haken' : 'kreuz']}${zufallsSpruch(r.ok ? LOB : TROST)}${r.ok && L.kombo >= 3 ? `<em class="kombo">${L.kombo}er-Kombo, +1 XP</em>` : ''}</h2>${r.text ? `<p>${r.text}</p>` : ''}<p>${u.w}</p>${!r.ok && L.typ !== 'test' ? `<p class="klein">${nach ? 'Kommt im Wiederholungstraining wieder.' : 'Kommt am Ende noch einmal.'}</p>` : ''}</div><button class="knopf ${r.ok ? '' : 'rot'}" data-a="laufweiter">Weiter</button>`; f.querySelector('button').focus({ preventScroll:true });
+  f.innerHTML = `<div role="status"><h2><i class="mini-z">${zottel(r.ok ? 'jubel' : 'hoppla', rangNr())}</i>${ICON[r.ok ? 'haken' : 'kreuz']}${zufallsSpruch(r.ok ? LOB : TROST)}${r.ok && L.kombo >= 3 ? `<em class="kombo">${L.kombo}er-Kombo, +1 XP</em>` : ''}</h2>${r.text ? `<p>${r.text}</p>` : ''}<p>${u.w}</p>${!r.ok && L.typ !== 'test' ? `<p class="klein">${nach ? 'Kommt im Wiederholungstraining wieder.' : 'Kommt am Ende noch einmal.'}</p>` : ''}</div><button class="knopf ${r.ok ? '' : 'rot'}" data-a="laufweiter">Weiter</button>`; f.querySelector('button').focus({ preventScroll:true }); if (r.ok) schnipsel(f, L.kombo >= 3 ? 26 : 12);
 }
 function ende(L, l){
   if (L.typ === 'test') return testEnde(L);
   const quote = L.erst ? Math.round(L.gut / L.erst * 100) : 100, perfekt = quote === 100, vorRang = rangNr(), vorLv = level(), vorZiel = heute() >= S.ziel;
   if (!L.gezaehlt) { L.bonus = (L.typ === 'boss' ? 25 : L.typ === 'lektion' ? 10 : 5) + (perfekt ? 5 : 0); if (l) { S.fertig[l.id] = { p:Math.max(quote, S.fertig[l.id]?.p || 0), z:Date.now() }; if (perfekt) S.zahl.perfekt++; } xpGeben(L.xp + L.bonus); L.gezaehlt = 1; }
   const neueTricks = L.typ === 'lektion' ? [trickZiehen()] : L.typ === 'boss' ? [trickZiehen(), trickZiehen()] : []; if (l) auftragZaehlen('lektion');
-  const abz = abzeichenPruefen(), neuRang = rangNr() > vorRang, neuLv = level() > vorLv; ton('sieg'); S.lauf = null; sichern();
+  const abz = abzeichenPruefen(), neuRang = rangNr() > vorRang, neuLv = level() > vorLv; ton('sieg'); const glas = l ? 12 + Math.floor(Math.random() * 14) + (perfekt ? 8 : 0) + (L.typ === 'boss' ? 25 : 0) + (Math.random() < .12 ? 30 : 0) : L.gut; S.geld += glas; S.lauf = null; sichern();
   laufAuf('', `<div class="szene fertig"><div class="regen" aria-hidden="true">${[...Array(18)].map((_, i) => `<i style="left:${i * 5.7}%;animation-delay:${(i * 7 % 11) / 10}s"></i>`).join('')}</div><div class="mz">${zottel('jubel', rangNr())}</div><h1>${L.typ === 'boss' ? 'Boss besiegt!' : perfekt ? 'Fehlerfrei!' : 'Geschafft!'}</h1>
     <div class="zahlen"><div><b>+${L.xp + L.bonus}</b><small>XP</small></div><div><b>${quote} %</b><small>auf Anhieb richtig</small></div><div><b>${streak()}</b><small>${streak() === 1 ? 'Tag' : 'Tage'} Streak</small></div></div>
+    ${l ? glasBox(glas) : glas ? `<p class="fein">+${glas} Trinkgeld</p>` : ''}
     ${neuRang ? `<p class="neu">Neuer Rang: ${RAENGE[rangNr()][0]}! Und schau, meine neue Frisur!</p>` : neuLv ? `<p class="neu">Level ${level()} erreicht!</p>` : ''}${!vorZiel && heute() >= S.ziel ? '<p class="neu">Tagesziel geschafft!</p>' : ''}${abz.map(a => `<p class="neu">Abzeichen: ${a[1]}</p>`).join('')}
     ${neueTricks.filter(Boolean).map(t => `<button class="trickband neuer" data-a="trick:${t.id}"><i>${kartenRuecken()}</i><span><small>Neuer Trick, ${STUFEN[t.st]}</small><b>${t.t}</b></span>${ICON.weiter}</button>`).join('')}
     ${l?.karte ? `<article class="zettel"><h3>Deine Lernkarte: ${l.titel}</h3><p class="merk">${l.merksatz}</p><ul>${l.karte.map(p => `<li>${p}</li>`).join('')}</ul></article>` : ''}${l?.boss ? `<article class="zettel"><h3>Dieses Kapitel hast du drauf</h3><ul>${KAPITEL.find(k => k.id === l.kap).lektionen.map(q => `<li>${q.merksatz}</li>`).join('')}</ul></article>` : ''}</div>`, '<button class="knopf" data-a="fertig">Fertig</button>');
@@ -191,6 +192,7 @@ function blitzEnde(){ clearInterval(blitzUhr); const neu = bz.n > S.zahl.blitz, 
 
 /* ---------- Aktionen ---------- */
 const AKTION = {
+  schnipp:schnippStart, schnapp, rush:rushStart, gib, laden:ladenAuf, kaufen, kitzeln, glas:glasTipp,
   tricks:tricksAuf, trick:id => { const t = TRICKS.find(x => x.id === id); blattAuf(trickKarte(t) + `${lauf.hidden ? '<button class="knopf" data-a="tricks">Zur Trickkiste</button>' : '<button class="knopf" data-a="blattzu">Verstanden</button>'}<p class="fein">Die Frage zum Trick kommt ab morgen im Wiederholungstraining.</p>`); },
   trickzu:st => meldung(`${STUFEN[st]}er Trick, noch geheim. Hol ihn dir mit Lektionen, Tagesaufträgen oder dem Trick des Tages.`),
   tagestrick:() => { if (S.tricktag === tag()) return tricksAuf(); S.tricktag = tag(); const t = trickZiehen(); if (!t) xpGeben(10); sichern(); ton('sieg'); zeichnen(); if (t) AKTION.trick(t.id); else { tricksAuf(); meldung('Du hast schon alle Tricks. Dafür gibt es 10 XP.'); } neueAbzeichen(); },
