@@ -163,17 +163,18 @@ const B = {
 function bild(ruf){ const [n, a] = ruf.split(':'); return B[n](a); }
 
 /* ---------- Maskottchen Zottel: Frisur wächst mit dem Rang (0–5) ---------- */
-const FELLE = { 'f-blau':['#5b7be0', '#3a50a8', '#93aaff'], 'f-pink':['#f06aa6', '#b83e78', '#ffa3cb'], 'f-silber':['#b9bfca', '#848b99', '#e6eaf2'], 'f-minze':['#55c4a0', '#2f8b6d', '#96ead0'], 'f-gold':['#f0b429', '#b27d10', '#ffe08a'] };
+const FELLE = { 'f-blau':['#5b7be0', '#3a50a8', '#93aaff'], 'f-pink':['#f06aa6', '#b83e78', '#ffa3cb'], 'f-silber':['#b9bfca', '#848b99', '#e6eaf2'], 'f-minze':['#55c4a0', '#2f8b6d', '#96ead0'], 'f-gold':['#f0b429', '#b27d10', '#ffe08a'], 'f-regen':['#c58bff', '#5fb8f0', '#ff9ccf'] };
 const DEKO = {
   brille:'<path d="M50 88L62 90M136 90L150 88M92 92H104" stroke="#1d0b11" stroke-width="5"/><path d="M60 84H94V98Q92 112 77 112Q62 112 60 98ZM102 84H136V98Q134 112 119 112Q104 112 102 98Z" fill="#1d0b11"/><path d="M66 90L74 90M108 90L116 90" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
   stern:[78, 119].map(x => `<path d="M${x} 74l6 13 14 1-10 10 3 14-13-7-13 7 3-14-10-10 14-1Z" fill="#ffcf5a" stroke="#a8741a" stroke-width="3" stroke-linejoin="round"/>`).join(''),
   cap:'<path d="M42 66C40 26 70 8 100 8C132 8 160 28 156 66Q98 50 42 66Z" fill="#ff5548"/><path d="M44 66Q98 48 154 64Q182 62 188 76Q150 72 98 72Q66 72 44 78Z" fill="#b32f2a"/><circle cx="98" cy="36" r="13" fill="#fff1e2"/><path d="M90 32h16M92 32v9M97 32v9M102 32v9" stroke="#1d0b11" stroke-width="2.500"/>',
   hoerer:'<path d="M38 96C30 10 168 10 160 96" fill="none" stroke="#1d0b11" stroke-width="10"/><rect x="26" y="78" width="22" height="42" rx="10" fill="#63cdf6"/><rect x="150" y="78" width="22" height="42" rx="10" fill="#2387b5"/>',
+  hut:'<path d="M46 58L108 -6L112 22L150 58Z" fill="#5b3fb0"/><path d="M30 60Q98 34 168 60Q98 78 30 60Z" fill="#432c8a"/><path d="M96 26l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#ffcf5a"/>',
   krone:'<path d="M58 48L50 6L78 24L98 -4L118 24L146 6L138 48Q98 36 58 48Z" fill="#ffcf5a" stroke="#a8741a" stroke-width="3" stroke-linejoin="round"/><circle cx="98" cy="30" r="6" fill="#ff5548"/><circle cx="74" cy="34" r="4" fill="#63cdf6"/><circle cx="122" cy="34" r="4" fill="#63cdf6"/>',
   fliege:'<path d="M98 152L70 138V168ZM98 152L126 138V168Z" fill="#ff5548" stroke="#b32f2a" stroke-width="2"/><circle cx="98" cy="152" r="7" fill="#b32f2a"/>',
   kette:'<path d="M62 136Q98 200 134 136" fill="none" stroke="#ffcf5a" stroke-width="7" stroke-dasharray="9 3"/><path d="M80 166h36v8H80ZM83 172v14M90 172v14M97 172v14M104 172v14M111 172v14" stroke="#ffcf5a" stroke-width="4" fill="#ffcf5a"/>' };
 function zottel(laune = 'froh', stufe = 0, look = typeof S === 'undefined' ? {} : S.look){
-  const [f, fd, fh] = FELLE[look.fell] || ['#e8703c', '#b94a24', '#ff9a62'], [um, umT] = { 'u-rot':['#ff5548', '#b32f2a'], 'u-schwarz':['#352a3d', '#1d0b11'] }[look.umhang] || [F.blau, F.blauT];
+  const [f, fd, fh] = FELLE[look.fell] || ['#e8703c', '#b94a24', '#ff9a62'], [um, umT] = { 'u-rot':['#ff5548', '#b32f2a'], 'u-schwarz':['#352a3d', '#1d0b11'], 'u-gold':['#ffcf5a', '#a8741a'] }[look.umhang] || [F.blau, F.blauT];
   const frisur = [
     `<path d="M44 74L22 62L42 54L24 34L52 40L50 14L72 32L86 6L96 30L122 8L122 34L148 18L142 44L168 38L152 58L174 66L152 76Z" fill="${f}"/><path d="M60 50L52 34M84 40L84 20M112 42L120 24M136 54L152 44" stroke="${fh}" stroke-width="4" stroke-linecap="round"/>`,
     `<path d="M38 92C32 36 64 18 98 18C134 18 164 38 158 92L142 78Q98 66 54 78Z" fill="${f}"/><path d="M60 46Q78 30 104 30M56 62Q76 46 98 46" stroke="${fh}" stroke-width="4" fill="none" stroke-linecap="round"/>`,

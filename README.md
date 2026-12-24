@@ -15,6 +15,8 @@ Deutsche Lern-App rund um Haare und Haareschneiden. Reines HTML, CSS und JavaScr
 | `js/kern.js` | Spielstand, XP, Streak, Wiederholung, Fotos, Sync |
 | `js/uebungen.js` | Übungsarten |
 | `js/simulator.js` | Fade-Simulator |
+| `js/studio.js` | Freies Schneiden: Strähnenmodell, Werkzeuge, Galerie |
+| `js/karriere.js` | „Mein Salon“: Kundschaft, Wünsche, Bewertungen, Aufstieg |
 | `js/spiele.js` | Schnipp!, Salon-Rush, Trinkgeld, Laden, Witze |
 | `js/extras.js` | Trickkiste und Tagesaufträge |
 | `inhalt/tricks.js` | alle Tricks |

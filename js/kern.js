@@ -6,7 +6,7 @@ const tag = (plus = 0, von = new Date()) => { const d = new Date(von.getFullYear
 const datumText = t => { const [j, m, d] = t.split('-'); return `${+d}.${+m}.${j}`; };
 
 const SCHLUESSEL = 'kammpus.v1';
-const LEER = () => ({ v:1, gen:0, stand:0, xp:0, ziel:40, ton:true, start:false, fertig:{}, uebersprungen:{}, koennen:{}, tage:{}, srs:{}, praxis:{}, tagebuch:{}, abzeichen:{}, zahl:{ wdh:0, karten:0, kunden:0, blitz:0, perfekt:0 }, admin:null, geld:0, kauf:{}, look:{}, tricks:{}, tricktag:'', sim:{}, auftrag:{ d:'', w:{}, ok:{} }, lauf:null, entwurf:null });
+const LEER = () => ({ v:1, gen:0, stand:0, xp:0, ziel:40, ton:true, start:false, fertig:{}, uebersprungen:{}, koennen:{}, tage:{}, srs:{}, praxis:{}, tagebuch:{}, abzeichen:{}, zahl:{ wdh:0, karten:0, kunden:0, blitz:0, perfekt:0 }, admin:null, geld:0, kauf:{}, look:{}, salon:{ n:0, st:0, sterne:0, voll:0, letzte:[], name:'' }, werke:{}, werktag:'', tricks:{}, tricktag:'', sim:{}, auftrag:{ d:'', w:{}, ok:{} }, lauf:null, entwurf:null });
 let speicherOk = true;
 let S = LEER();
 try { const alt = JSON.parse(localStorage.getItem(SCHLUESSEL)); if (alt && alt.v) S = { ...LEER(), ...alt, zahl:{ ...LEER().zahl, ...alt.zahl } }; } catch { speicherOk = false; }
@@ -68,6 +68,10 @@ const ABZEICHEN = [
   ['kombo', 'Kombo-König', 'Schaffe eine 8er-Kombo.', () => (S.zahl.kombo || 0) >= 8],
   ['schnipp', 'Scherenhände', 'Hol 30 Punkte in „Schnipp!“.', () => (S.zahl.schnipp || 0) >= 30],
   ['rush', 'Voller Laden', 'Hol 20 Punkte im Salon-Rush.', () => (S.zahl.rush || 0) >= 20],
+  ['salon1', 'Fünf Sterne!', 'Hol in deinem Salon eine 5-Sterne-Bewertung.', () => S.salon.voll > 0],
+  ['salon25', 'Stammlokal', 'Bediene 25 Leute in deinem Salon.', () => S.salon.n >= 25],
+  ['palast', 'Vom Hinterhof zum Palast', 'Bring deinen Salon auf die höchste Stufe.', () => S.salon.st >= 5],
+  ['werk', 'Haar-Kunst', 'Hänge 3 eigene Schnitte in die Galerie.', () => Object.values(S.werke).filter(w => !w.weg).length >= 3],
   ['stil', 'Stil-Ikone', 'Kaufe Zottel 3 neue Sachen.', () => Object.keys(S.kauf).length >= 3],
   ['buch', 'Chronist', 'Schreibe deinen ersten Tagebucheintrag.', () => Object.values(S.tagebuch).some(e => !e.weg)]];
 function abzeichenPruefen(){ const neu = ABZEICHEN.filter(a => !S.abzeichen[a[0]] && a[3]()); for (const a of neu) S.abzeichen[a[0]] = tag(); return neu; }
@@ -86,7 +90,7 @@ const groesser = (a, b) => { const r = { ...a }; for (const i in b) r[i] = Math.
 function verschmelzen(a, b){ // a = lokal, b = Wolke
   if ((b.gen || 0) !== (a.gen || 0)) return (b.gen || 0) > (a.gen || 0) ? { ...LEER(), ...b, lauf:null, entwurf:null } : a;
   const neu = (b.stand || 0) > (a.stand || 0) ? b : a;
-  return { ...a, xp:Math.max(a.xp, b.xp || 0), ziel:neu.ziel, ton:neu.ton, start:a.start || b.start, fertig:juenger(a.fertig, b.fertig, 'z'), uebersprungen:{ ...b.uebersprungen, ...a.uebersprungen }, koennen:{ ...a.koennen, ...neu.koennen }, tage:groesser(a.tage, b.tage), srs:juenger(a.srs, b.srs, 'z'), praxis:{ ...b.praxis, ...a.praxis }, tagebuch:juenger(a.tagebuch, b.tagebuch, 'z'), abzeichen:{ ...b.abzeichen, ...a.abzeichen }, zahl:groesser(a.zahl, b.zahl), admin:a.admin || b.admin || null, geld:Math.max(a.geld, b.geld || 0), kauf:{ ...b.kauf, ...a.kauf }, look:neu.look || a.look, tricks:{ ...b.tricks, ...a.tricks }, tricktag:[a.tricktag, b.tricktag || ''].sort()[1], sim:juenger(a.sim, b.sim, 'p'), auftrag:(b.auftrag?.d || '') > a.auftrag.d ? b.auftrag : a.auftrag };
+  return { ...a, xp:Math.max(a.xp, b.xp || 0), ziel:neu.ziel, ton:neu.ton, start:a.start || b.start, fertig:juenger(a.fertig, b.fertig, 'z'), uebersprungen:{ ...b.uebersprungen, ...a.uebersprungen }, koennen:{ ...a.koennen, ...neu.koennen }, tage:groesser(a.tage, b.tage), srs:juenger(a.srs, b.srs, 'z'), praxis:{ ...b.praxis, ...a.praxis }, tagebuch:juenger(a.tagebuch, b.tagebuch, 'z'), abzeichen:{ ...b.abzeichen, ...a.abzeichen }, zahl:groesser(a.zahl, b.zahl), admin:a.admin || b.admin || null, geld:Math.max(a.geld, b.geld || 0), kauf:{ ...b.kauf, ...a.kauf }, look:neu.look || a.look, salon:{ ...((b.salon?.n || 0) > a.salon.n ? b.salon : a.salon), name:(neu.salon || a.salon).name }, werke:juenger(a.werke, b.werke || {}, 'z'), werktag:[a.werktag, b.werktag || ''].sort()[1], tricks:{ ...b.tricks, ...a.tricks }, tricktag:[a.tricktag, b.tricktag || ''].sort()[1], sim:juenger(a.sim, b.sim, 'p'), auftrag:(b.auftrag?.d || '') > a.auftrag.d ? b.auftrag : a.auftrag };
 }
 async function syncStart(){
   if (!window.claude?.use) return;
