@@ -14,12 +14,15 @@ Deutsche Lern-App rund um Haare und Haareschneiden. Reines HTML, CSS und JavaScr
 | `js/bilder.js` | alle Zeichnungen, Aufruf `bild('haar:3B')` |
 | `js/kern.js` | Spielstand, XP, Streak, Wiederholung, Fotos, Sync |
 | `js/uebungen.js` | Übungsarten |
+| `js/simulator.js` | Fade-Simulator |
+| `js/extras.js` | Trickkiste und Tagesaufträge |
+| `inhalt/tricks.js` | alle Tricks |
 | `js/app.js` | Oberfläche |
 
 ## Neues Kapitel
 
 1. `inhalt/kapitelN.js` nach dem Muster der vorhandenen anlegen und in `index.html` einbinden.
-2. Den passenden Eintrag aus `VORSCHAU` in `inhalt/lexikon.js` entfernen. Die Nummerierung der Vorschau beginnt in `js/app.js` fest bei 4 (`i + 4`, `e.k - 4`) und muss mitwandern.
+2. Den passenden Eintrag aus `VORSCHAU` in `inhalt/lexikon.js` entfernen. Die Nummerierung passt sich an.
 3. IDs (`k4l1`, Übung `a`) nie ändern, daran hängt der gespeicherte Fortschritt.
 
 ## Übungsarten

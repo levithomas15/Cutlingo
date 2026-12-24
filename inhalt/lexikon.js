@@ -35,10 +35,11 @@ const LEXIKON = [
 ['rasiermesser','Rasiermesser','werkzeug',3,'Offene Klinge für Konturen, Nassrasur und weiche Spitzen. Sehr scharf: nur nach Einweisung benutzen, Klinge nach jeder Person wechseln.','','Messer Shavette'],
 ['desinfektion','Desinfektion','werkzeug',3,'Tötet oder hemmt Keime auf Werkzeug. Wirkt nur nach dem Reinigen und nur, wenn die Einwirkzeit eingehalten wird.','glas','Hygiene'],
 ['einwirkzeit','Einwirkzeit','werkzeug',3,'So lange muss ein Mittel wirken. Sie steht auf der Packung und ist nicht verhandelbar.','glas',''],
-['abteilen','Abteilen','technik',4,'Das Haar in Zonen gliedern und mit Klammern wegstecken. So behältst du den Überblick.','zonen','Sektion Abteilung'],
+['abteilen','Abteilen','technik',4,'Das Haar in Zonen gliedern und mit Klammern wegstecken. So behältst du den Überblick.','abteilung','Sektion Abteilung'],
 ['fuehrungslinie','Führungslinie','technik',4,'Die erste geschnittene Strähne. Alle weiteren richten sich nach ihrer Länge.','hinten:lang','Guide Guideline'],
-['winkel','Hebewinkel','technik',4,'Wie weit du eine Strähne vom Kopf weghebst. 0 Grad ergibt eine stumpfe Kante, 90 Grad gleichmäßige Stufen.','','Elevation Grad'],
+['winkel','Hebewinkel','technik',4,'Wie weit du eine Strähne vom Kopf weghebst. 0 Grad ergibt eine stumpfe Kante, 90 Grad gleichmäßige Stufen.','winkel:90','Elevation Grad'],
 ['spannung','Spannung','technik',4,'Wie stark du die Strähne beim Schneiden ziehst. Sie muss überall gleich sein. Bei Locken wenig.','','Tension Zug'],
+['overdirection','Überziehen','technik',4,'Strähnen werden zu einer festen Führung herübergezogen. Je weiter der Weg, desto länger bleibt das Haar.','','Over-Direction'],
 ['graduierung','Graduierung','technik',4,'Haare werden zur Kontur hin leicht gestuft, meist unter 90 Grad. Dadurch entsteht Volumen im Hinterkopf.','','Gewichtslinie'],
 ['pointcut','Point Cutting','technik',9,'Die Scherenspitze schneidet senkrecht oder schräg in die Spitzen. Die Kante wird weicher.','',''],
 ['slicing','Slicing','technik',9,'Die leicht geöffnete Schere gleitet an der Strähne entlang und nimmt Gewicht heraus. Nur mit sehr scharfer Schere, bei porösem oder krausem Haar vorsichtig.','','Slice Gleitschnitt'],
@@ -66,9 +67,8 @@ const LEXIKON = [
 ['blondierung','Blondierung','pflege',11,'Hellt auf, indem Farbstoff im Haar zerstört wird. Belastet das Haar und kann Haut und Augen verätzen. Nur mit Handschuhen und nach Anleitung.','','Bleichen Aufhellen']
 ].map(([id, b, art, k, d, bild, such]) => ({ id, b, art, k, d, bild, such }));
 
-/* Alle Kapitel ab 4: Vorschau, bis die Inhalte gebaut sind */
+/* Alle noch nicht gebauten Kapitel: Vorschau, bis die Inhalte gebaut sind */
 const VORSCHAU = [
-  ['Grundlagen','Haltung, Abteilen, Führungslinie, Winkel, Spannung','hinten:lang','1C'],
   ['Damenschnitte','Stumpfer Schnitt, Bob, Stufen, Pony, Pixie','schnitt:bob','1A'],
   ['Herrenschnitte','Scherenschnitt, Taper, Low, Mid, High und Skin Fade, Crop','schnitt:mid','2A'],
   ['Locken und Afrohaar','Trockenschnitt, Schrumpfung, Formen, Pflege','schnitt:afro','4A'],
